@@ -11575,6 +11575,11 @@ Data usage charges may apply.</string>
     <string name="double_tap_power_wallet_action_title">Wallet</string>
     <!-- Setting summary to describe double tap power button will open wallet. [CHAR LIMIT=NONE] -->
     <string name="double_tap_power_wallet_action_summary">Open Wallet</string>
+    <!-- Title text for tip suggesting user to modify lockscreen shortcut. [CHAR LIMIT=100] -->
+    <string name="double_tap_power_lockscreen_shortcut_tip_title">Change lock screen shortcut?</string>
+    <!-- Description text for tip suggesting user to modify lockscreen shortcut. [CHAR LIMIT=200]-->
+    <string name="double_tap_power_lockscreen_shortcut_tip_description"><xliff:g id="double_tap_power_target_action" example="Camera">%1$s</xliff:g> is also your lock screen shortcut. Want to change it?</string>
+
 
     <!-- Title text for double twist for camera mode [CHAR LIMIT=60]-->
     <string name="double_twist_for_camera_mode_title">Flip camera for selfie</string>
