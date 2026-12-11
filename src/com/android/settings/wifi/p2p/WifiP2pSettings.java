@@ -119,6 +119,9 @@ public class WifiP2pSettings extends DashboardFragment
             if (WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION.equals(action)) {
                 mWifiP2pEnabled = intent.getIntExtra(WifiP2pManager.EXTRA_WIFI_STATE,
                     WifiP2pManager.WIFI_P2P_STATE_DISABLED) == WifiP2pManager.WIFI_P2P_STATE_ENABLED;
+                if (mWifiP2pEnabled && mWifiP2pManager != null && sChannel != null) {
+                    WifiP2pDeviceNameReset.applyIfPending(context, mWifiP2pManager, sChannel);
+                }
                 handleP2pStateChanged();
             } else if (WifiP2pManager.WIFI_P2P_PEERS_CHANGED_ACTION.equals(action)) {
                 mPeers = (WifiP2pDeviceList) intent.getParcelableExtra(

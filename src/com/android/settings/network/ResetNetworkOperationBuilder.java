@@ -41,6 +41,7 @@ import com.android.internal.annotations.VisibleForTesting;
 import com.android.settings.R;
 import com.android.settings.ResetNetworkRequest;
 import com.android.settings.network.apn.PreferredApnRepository;
+import com.android.settings.wifi.p2p.WifiP2pDeviceNameReset;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -124,6 +125,7 @@ public class ResetNetworkOperationBuilder {
                         WifiP2pManager.Channel channel = wifiP2pManager.initialize(
                                 mContext, callbackLooper, null /* listener */);
                         if (channel != null) {
+                            WifiP2pDeviceNameReset.reset(mContext, wifiP2pManager, channel);
                             wifiP2pManager.factoryReset(channel, null /* listener */);
                         }
                 });
