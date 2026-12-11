@@ -39,8 +39,10 @@ import android.net.wifi.p2p.WifiP2pManager.PeerListListener;
 import android.net.wifi.p2p.WifiP2pManager.PersistentGroupInfoListener;
 import android.os.Bundle;
 import android.sysprop.TelephonyProperties;
+import android.text.Editable;
 import android.text.InputFilter;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -48,6 +50,7 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
@@ -522,6 +525,25 @@ public class WifiP2pSettings extends DashboardFragment
                 .setPositiveButton(getActivity().getString(R.string.dlg_ok), mRenameListener)
                 .setNegativeButton(getActivity().getString(R.string.dlg_cancel), null)
                 .create();
+            dialog.setOnShowListener(d -> {
+                final Button okButton = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
+                okButton.setEnabled(!TextUtils.isEmpty(
+                        mDeviceNameText.getText().toString().trim()));
+                mDeviceNameText.addTextChangedListener(new TextWatcher() {
+                    @Override
+                    public void beforeTextChanged(CharSequence s, int start, int count,
+                            int after) {}
+
+                    @Override
+                    public void onTextChanged(CharSequence s, int start, int before,
+                            int count) {}
+
+                    @Override
+                    public void afterTextChanged(Editable s) {
+                        okButton.setEnabled(!TextUtils.isEmpty(s.toString().trim()));
+                    }
+                });
+            });
             return dialog;
         } else if (id == DIALOG_DELETE_GROUP) {
             int stringId = R.string.wifi_p2p_delete_group_message;
