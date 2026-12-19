@@ -68,7 +68,7 @@ public class DefaultRingtonePreference extends RingtonePreference {
 
     @Override
     protected Uri onRestoreRingtone() {
-        return RingtoneManager.getActualDefaultRingtoneUriBySlot(mUserContext, getRingtoneType(),
+        return RingtoneManager.getActualDefaultRingtoneUriWithFallback(mUserContext, getRingtoneType(),
                 getSlotId());
     }
 

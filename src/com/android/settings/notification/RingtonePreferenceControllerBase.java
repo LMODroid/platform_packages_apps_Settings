@@ -52,7 +52,7 @@ public abstract class RingtonePreferenceControllerBase extends AbstractPreferenc
     }
 
     private void updateSummary(Preference preference) {
-        final Uri ringtoneUri = RingtoneManager.getActualDefaultRingtoneUriBySlot(mContext,
+        final Uri ringtoneUri = RingtoneManager.getActualDefaultRingtoneUriWithFallback(mContext,
                 getRingtoneType(), ((RingtonePreference)preference).getSlotId());
 
         final CharSequence summary;
