@@ -139,6 +139,8 @@ public class SoundSettings extends DashboardFragment implements OnActivityResult
 
     @Override
     public boolean onPreferenceTreeClick(Preference preference) {
+        mVolumeCallback.stopSample();
+        mIncreasingRingVolumeCallback.stopSample();
         if (preference instanceof RingtonePreference) {
             writePreferenceClickMetric(preference);
             mRequestPreference = (RingtonePreference) preference;
