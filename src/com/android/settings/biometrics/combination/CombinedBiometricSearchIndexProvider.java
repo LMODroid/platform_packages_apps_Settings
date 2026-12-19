@@ -17,8 +17,8 @@
 package com.android.settings.biometrics.combination;
 
 import android.content.Context;
-import android.content.pm.PackageManager;
 
+import com.android.settings.Utils;
 import com.android.settings.search.BaseSearchIndexProvider;
 
 /**
@@ -31,8 +31,6 @@ public class CombinedBiometricSearchIndexProvider extends BaseSearchIndexProvide
 
     @Override
     protected boolean isPageSearchEnabled(Context context) {
-        final PackageManager pm = context.getPackageManager();
-        return pm.hasSystemFeature(PackageManager.FEATURE_FACE)
-                && pm.hasSystemFeature(PackageManager.FEATURE_FINGERPRINT);
+        return Utils.isMultipleBiometricsSupported(context);
     }
 }
