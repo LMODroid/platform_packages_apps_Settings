@@ -103,16 +103,67 @@ public class UdfpsEnrollEnrollingView extends GlifLayout {
         super.onFinishInflate();
         mHeaderView = findViewById(com.google.android.setupdesign.R.id.sud_landscape_header_area);
         mUdfpsEnrollView = findViewById(R.id.udfps_animation_view);
+        final ScrollView header = findViewById(R.id.sud_header_scroll_view);
+        if (!mIsLandscape && header != null) {
+            // Only the instructions should advertise scrolling, not the sensor overlay.
+            getScrollView().setScrollIndicators(0);
+            header.setScrollIndicators(View.SCROLL_INDICATOR_BOTTOM);
+            if (isFontOrDisplayEnlarged(getResources().getConfiguration())) {
+                getViewTreeObserver().addOnPreDrawListener(this::adjustSkipButtonAndHeader);
+            }
+        }
     }
 
     @Override
     protected View onInflateTemplate(LayoutInflater inflater, @LayoutRes int template) {
         final Configuration config = inflater.getContext().getResources().getConfiguration();
-        if (Flags.enrollLayoutTruncateImprovement()
-                && config.orientation == Configuration.ORIENTATION_PORTRAIT) {
+        if (config.orientation == Configuration.ORIENTATION_PORTRAIT
+                && (Flags.enrollLayoutTruncateImprovement() || isFontOrDisplayEnlarged(config))) {
             template = R.layout.biometrics_glif_compact;
         }
         return super.onInflateTemplate(inflater, template);
+    }
+
+    private static boolean isFontOrDisplayEnlarged(Configuration config) {
+        return config.fontScale > 1f
+                || config.densityDpi > DisplayMetrics.DENSITY_DEVICE_STABLE;
+    }
+
+    private boolean adjustSkipButtonAndHeader() {
+        final FooterBarMixin footerMixin = getMixin(FooterBarMixin.class);
+        final View skip = footerMixin.getSecondaryButtonView();
+        if (skip == null || mUdfpsEnrollView.getOverlayParams() == null) {
+            return true;
+        }
+        final View footer = footerMixin.getButtonContainer();
+        final UdfpsOverlayParams overlay = mUdfpsEnrollView.getOverlayParams();
+        final Rect sensor = new Rect(overlay.getSensorBounds());
+        final int radius = (int) (overlay.getScaleFactor()
+                * getResources().getInteger(R.integer.config_udfpsEnrollProgressBar));
+        sensor.inset(-radius, -radius);
+
+        // Move the full touch area only on collision; keep the sensor's parent layout fixed.
+        footer.setTranslationY(0);
+        final Rect button = new Rect();
+        skip.getBoundsOnScreen(button);
+        if (Rect.intersects(button, sensor)) {
+            footer.setTranslationY(sensor.top - button.bottom);
+        }
+
+        // Bound and clip the scrollable instructions above both the button and the sensor.
+        final ScrollView header = findViewById(R.id.sud_header_scroll_view);
+        final int height = Math.max(0,
+                Math.min(sensor.top, getOnScreenPositionTop(footer))
+                        - getOnScreenPositionTop(header));
+        header.setClipBounds(new Rect(0, 0, header.getWidth(),
+                Math.min(height, header.getHeight())));
+        final ViewGroup.LayoutParams params = header.getLayoutParams();
+        if (params.height == height) {
+            return true;
+        }
+        params.height = height;
+        header.setLayoutParams(params);
+        return false;
     }
 
     void setDecreasePadding(int decreasePadding) {
@@ -283,6 +334,9 @@ public class UdfpsEnrollEnrollingView extends GlifLayout {
     }
 
     void setSecondaryButtonBackground(@ColorInt int color) {
+        if (!mIsLandscape && !isFontOrDisplayEnlarged(getResources().getConfiguration())) {
+            getMixin(FooterBarMixin.class).getButtonContainer().setMinimumHeight(0);
+        }
         // Set the button background only when the button is not under udfps overlay to avoid UI
         // overlap.
         if (!mIsLandscape || mShouldUseReverseLandscape) {
@@ -355,7 +409,8 @@ public class UdfpsEnrollEnrollingView extends GlifLayout {
         // TODO(b/260970216) Instead of hiding the description text view, we should
         //  make the header view scrollable if the text is too long.
         // If description text view has overlap with udfps progress view, hide it.
-        if (!Flags.enrollLayoutTruncateImprovement()) {
+        if (!Flags.enrollLayoutTruncateImprovement()
+                && findViewById(R.id.sud_header_scroll_view) == null) {
             final View descView = getDescriptionTextView();
             getViewTreeObserver().addOnDrawListener(() -> {
                 if (descView.getVisibility() == View.VISIBLE
