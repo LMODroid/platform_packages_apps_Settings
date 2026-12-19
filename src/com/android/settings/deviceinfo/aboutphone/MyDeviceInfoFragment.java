@@ -20,9 +20,11 @@ import android.app.Activity;
 import android.app.settings.SettingsEnums;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.pm.UserInfo;
 import android.os.Bundle;
 import android.os.UserManager;
+import android.telephony.euicc.EuiccManager;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -224,6 +226,21 @@ public class MyDeviceInfoFragment extends DashboardFragment
      */
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
             new BaseSearchIndexProvider(R.xml.my_device_info) {
+
+                @Override
+                public List<String> getNonIndexableKeys(Context context) {
+                    final List<String> keys = super.getNonIndexableKeys(context);
+                    final EuiccManager euiccManager =
+                            context.getSystemService(EuiccManager.class);
+                    if (!context.getPackageManager().hasSystemFeature(
+                            PackageManager.FEATURE_TELEPHONY_EUICC)
+                            || euiccManager == null || !euiccManager.isEnabled()) {
+                        if (!keys.contains(KEY_EID_INFO)) {
+                            keys.add(KEY_EID_INFO);
+                        }
+                    }
+                    return keys;
+                }
 
                 @Override
                 public List<AbstractPreferenceController> createPreferenceControllers(

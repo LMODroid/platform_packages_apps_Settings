@@ -24,6 +24,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.UserManager;
 import android.provider.Settings;
@@ -31,6 +32,7 @@ import android.telephony.CarrierConfigManager;
 import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
+import android.telephony.euicc.EuiccManager;
 import android.text.TextUtils;
 import android.util.Log;
 import android.view.Menu;
@@ -491,6 +493,21 @@ public class MobileNetworkSettings extends AbstractMobileNetworkSettings impleme
 
     public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
             new BaseSearchIndexProvider(R.xml.mobile_network_settings) {
+                @Override
+                public List<String> getNonIndexableKeys(Context context) {
+                    final List<String> keys = super.getNonIndexableKeys(context);
+                    final EuiccManager euiccManager =
+                            context.getSystemService(EuiccManager.class);
+                    if (!context.getPackageManager().hasSystemFeature(
+                            PackageManager.FEATURE_TELEPHONY_EUICC)
+                            || euiccManager == null || !euiccManager.isEnabled()) {
+                        if (!keys.contains(KEY_EID_KEY)) {
+                            keys.add(KEY_EID_KEY);
+                        }
+                    }
+                    return keys;
+                }
+
                 @Override
                 protected boolean isPageSearchEnabled(Context context) {
                     return MobileNetworkSettingsSearchIndex
