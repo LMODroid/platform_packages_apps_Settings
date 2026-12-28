@@ -42,7 +42,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.android.internal.widget.LockPatternUtils;
 import com.android.settings.R;
 import com.android.settings.SetupWizardUtils;
-import com.android.settings.utils.SettingsDividerItemDecoration;
 
 import com.google.android.setupcompat.util.WizardManagerHelper;
 import com.google.android.setupdesign.GlifPreferenceLayout;
@@ -112,9 +111,7 @@ public class SetupChooseLockGeneric extends ChooseLockGeneric {
 
             GlifPreferenceLayout layout = (GlifPreferenceLayout) view;
             layout.setDescriptionText(loadDescriptionText());
-            layout.setDividerItemDecoration(new SettingsDividerItemDecoration(getContext()));
-            layout.setDividerInset(getContext().getResources().getDimensionPixelSize(
-                    com.google.android.setupdesign.R.dimen.sud_items_glif_text_divider_inset));
+            layout.setDividerInsets(Integer.MAX_VALUE, 0);
 
             layout.setIcon(getContext().getDrawable(R.drawable.ic_lock));
 
